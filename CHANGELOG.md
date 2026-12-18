@@ -1,5 +1,7 @@
 # Changelog
 
+All notable changes to WP Pro Member.
+
 ## 1.1.0 — 2026-12-18
 - Updates from GitHub Releases ("Update now" on the Plugins page, "Check for updates" link).
 - PHP classes and constants now use the `WPMB_` prefix, so WP Pro Member and WP Pro Migration can be active on the same site.
