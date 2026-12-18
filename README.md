@@ -1,5 +1,7 @@
 # WP Pro Member
 
+![WP Pro Member](.github/cover.png)
+
 WordPress plugin by **WP Pro Design** — an add-on for the **Elementor Pro Form** widget that turns a newsletter "Subscribe" popup into a member sign-up with a discount code.
 
 - After a valid subscription the form is replaced by a **thank-you panel**.
