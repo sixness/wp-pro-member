@@ -2,6 +2,14 @@
 
 All notable changes to WP Pro Member.
 
+## 1.2.0 — 2026-12-21
+- **Sign in with Google**: a Google button in WP Pro Member forms subscribes the guest with their verified Google email and name — same thank-you panel, member code, email and session as the form.
+- Security: the Google ID token is checked on the server (RS256 signature against Google's certs, issuer, audience, expiry, `email_verified`) with a signed one-time nonce, so a token can't be replayed. Page caching keeps working.
+- If the form has a required acceptance checkbox, the Google button only works after it is ticked. Consent text under the button.
+- Elementor: per-form on/off and position (above fields / below the button); new Style section for alignment, spacing, divider and consent text.
+- Subscribers list and CSV export get a **Via** column (Form / Google).
+- Developers: `wppm_subscribed` gets a 5th argument `$via`; new `wppm_google_signin` action and `wppm_google_verify_claims` filter.
+
 ## 1.1.0 — 2026-12-18
 - Updates from GitHub Releases ("Update now" on the Plugins page, "Check for updates" link).
 - PHP classes and constants now use the `WPMB_` prefix, so WP Pro Member and WP Pro Migration can be active on the same site.

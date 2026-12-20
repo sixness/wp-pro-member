@@ -91,6 +91,89 @@ class WPMB_Form_Action extends Action_Base {
 			)
 		);
 
+		$widget->add_control(
+			'wppm_google',
+			array(
+				'label'        => esc_html__( 'Sign in with Google button', 'wp-pro-member' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'default'      => 'yes',
+				'separator'    => 'before',
+				'prefix_class' => 'wppm-google-',
+				'render_type'  => 'template',
+				'description'  => WPMB_Google::enabled()
+					? esc_html__( 'Guests can subscribe with their Google account instead of typing the form.', 'wp-pro-member' )
+					: sprintf(
+						/* translators: %s: settings page link */
+						esc_html__( 'Turn it on and add your Google Client ID in %s first.', 'wp-pro-member' ),
+						'<a href="' . esc_url( admin_url( 'admin.php?page=wp-pro-member&tab=google' ) ) . '" target="_blank">WP Pro Member → Sign in with Google</a>'
+					),
+			)
+		);
+		$widget->add_control(
+			'wppm_google_position',
+			array(
+				'label'        => esc_html__( 'Google button position', 'wp-pro-member' ),
+				'type'         => Controls_Manager::SELECT,
+				'default'      => 'top',
+				'options'      => array(
+					'top'    => esc_html__( 'Above the form fields', 'wp-pro-member' ),
+					'bottom' => esc_html__( 'Below the Subscribe button', 'wp-pro-member' ),
+				),
+				'prefix_class' => 'wppm-gpos-',
+				'render_type'  => 'template',
+				'condition'    => array( 'wppm_google' => 'yes' ),
+			)
+		);
+
+		$widget->end_controls_section();
+
+		/* ---------- Style: Google button area ---------- */
+
+		$widget->start_controls_section(
+			'section_wppm_google_style',
+			array(
+				'label'     => esc_html__( 'WP Pro Member – Google button', 'wp-pro-member' ),
+				'tab'       => Controls_Manager::TAB_STYLE,
+				'condition' => array(
+					'submit_actions' => $this->get_name(),
+					'wppm_google'    => 'yes',
+				),
+			)
+		);
+		$widget->add_responsive_control(
+			'wppm_google_align',
+			array(
+				'label'                => esc_html__( 'Alignment', 'wp-pro-member' ),
+				'type'                 => Controls_Manager::CHOOSE,
+				'options'              => array(
+					'left'   => array( 'title' => esc_html__( 'Left', 'wp-pro-member' ), 'icon' => 'eicon-text-align-left' ),
+					'center' => array( 'title' => esc_html__( 'Center', 'wp-pro-member' ), 'icon' => 'eicon-text-align-center' ),
+					'right'  => array( 'title' => esc_html__( 'Right', 'wp-pro-member' ), 'icon' => 'eicon-text-align-right' ),
+				),
+				'selectors_dictionary' => array(
+					'left'   => 'align-items: flex-start; text-align: left;',
+					'center' => 'align-items: center; text-align: center;',
+					'right'  => 'align-items: flex-end; text-align: right;',
+				),
+				'selectors'            => array( '{{WRAPPER}} .wppm-google' => '{{VALUE}}' ),
+			)
+		);
+		$widget->add_responsive_control(
+			'wppm_google_space',
+			array(
+				'label'      => esc_html__( 'Space to the form', 'wp-pro-member' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => array( 'px' ),
+				'range'      => array( 'px' => array( 'min' => 0, 'max' => 80 ) ),
+				'selectors'  => array(
+					'{{WRAPPER}} .wppm-google--top'    => 'margin-bottom: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .wppm-google--bottom' => 'margin-top: {{SIZE}}{{UNIT}};',
+				),
+			)
+		);
+		$this->text_style( $widget, 'wppm_gdiv', __( 'Divider text (“or”)', 'wp-pro-member' ), '{{WRAPPER}} .wppm-google__divider span' );
+		$this->color( $widget, 'wppm_gdiv_line', __( 'Divider line color', 'wp-pro-member' ), '{{WRAPPER}} .wppm-google__divider::before, {{WRAPPER}} .wppm-google__divider::after', 'background-color' );
+		$this->text_style( $widget, 'wppm_gconsent', __( 'Consent text', 'wp-pro-member' ), '{{WRAPPER}} .wppm-google__consent, {{WRAPPER}} .wppm-google__consent p, {{WRAPPER}} .wppm-google__consent a' );
 		$widget->end_controls_section();
 
 		/* ---------- Style: each text part gets color + typography (Global Colors / Global Fonts available) ---------- */
@@ -293,29 +376,8 @@ class WPMB_Form_Action extends Action_Base {
 		if ( ! $lang ) {
 			$lang = WPMB_Settings::current_lang();
 		}
-		if ( has_action( 'wpml_switch_language' ) ) {
-			do_action( 'wpml_switch_language', $lang );
-		}
 
-		$has_code = WPMB_Settings::has_code();
-		$code     = $has_code ? trim( WPMB_Settings::get( 'discount_code' ) ) : '';
-
-		WPMB_DB::upsert( $email, $lang, isset( $settings['form_name'] ) ? $settings['form_name'] : '', (string) $source, $code, $name );
-
-		$response = array(
-			'hasCode' => $has_code,
-			'panel'   => WPMB_Frontend::panel_data( $lang, $has_code, $name ),
-		);
-
-		if ( $has_code ) {
-			$s                   = WPMB_Settings::all();
-			$response['token']   = WPMB_Token::make( $email, WPMB_Settings::token_ttl(), $name );
-			$response['mode']    = $s['session_mode'];
-			$response['hours']   = (int) $s['session_hours'];
-			$response['emailed'] = (bool) WPMB_Mailer::send( $email, $lang, false, $name );
-		}
-
-		do_action( 'wppm_subscribed', $email, $lang, $has_code, $record );
+		$response = WPMB_Subscribe::process( $email, $name, $lang, isset( $settings['form_name'] ) ? $settings['form_name'] : '', (string) $source, 'form', $record );
 
 		$ajax_handler->add_response_data( 'wppm', $response );
 	}

@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 class WPMB_DB {
 
-	const DB_VERSION = '2';
+	const DB_VERSION = '3';
 
 	public static function table() {
 		global $wpdb;
@@ -24,6 +24,7 @@ class WPMB_DB {
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				email varchar(190) NOT NULL,
 				name varchar(190) NOT NULL DEFAULT '',
+				via varchar(20) NOT NULL DEFAULT 'form',
 				lang varchar(20) NOT NULL DEFAULT '',
 				form_name varchar(190) NOT NULL DEFAULT '',
 				source_url text NULL,
@@ -45,19 +46,20 @@ class WPMB_DB {
 		}
 	}
 
-	public static function upsert( $email, $lang, $form_name, $source_url, $code_sent, $name = '' ) {
+	public static function upsert( $email, $lang, $form_name, $source_url, $code_sent, $name = '', $via = 'form' ) {
 		global $wpdb;
 		$now   = current_time( 'mysql' );
 		$table = self::table();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (email, name, lang, form_name, source_url, code_sent, submit_count, created_at, updated_at)
-				VALUES (%s, %s, %s, %s, %s, %s, 1, %s, %s)
-				ON DUPLICATE KEY UPDATE name = IF(VALUES(name) = '', name, VALUES(name)), lang = VALUES(lang), form_name = VALUES(form_name), source_url = VALUES(source_url),
+				"INSERT INTO {$table} (email, name, via, lang, form_name, source_url, code_sent, submit_count, created_at, updated_at)
+				VALUES (%s, %s, %s, %s, %s, %s, %s, 1, %s, %s)
+				ON DUPLICATE KEY UPDATE name = IF(VALUES(name) = '', name, VALUES(name)), via = VALUES(via), lang = VALUES(lang), form_name = VALUES(form_name), source_url = VALUES(source_url),
 				code_sent = IF(VALUES(code_sent) = '', code_sent, VALUES(code_sent)), submit_count = submit_count + 1, updated_at = VALUES(updated_at)",
 				strtolower( $email ),
 				mb_substr( (string) $name, 0, 190 ),
+				'google' === $via ? 'google' : 'form',
 				$lang,
 				mb_substr( (string) $form_name, 0, 190 ),
 				$source_url,
