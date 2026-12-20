@@ -331,8 +331,9 @@
 		var pos = $w.attr('data-wppm-google') === 'bottom' ? 'bottom' : 'top';
 		$box = $(el('div', 'wppm-google wppm-google--' + pos));
 		var $btn = $(el('div', 'wppm-google__btn'));
-		var $lock = $(el('button', 'wppm-google__lock'));
-		$lock.attr({ type: 'button', 'aria-hidden': 'true', tabindex: '-1' });
+		// A plain div, not a <button>: site-wide button styles (Elementor Kit, theme) must not paint over Google's button.
+		var $lock = $(el('div', 'wppm-google__lock'));
+		$lock.attr('aria-hidden', 'true');
 		var $wrap = $(el('div', 'wppm-google__btnwrap')).append($btn, $lock);
 		var $err = $(el('div', 'wppm-google__error'));
 		$err.attr('role', 'alert').hide();

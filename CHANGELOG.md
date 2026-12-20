@@ -2,6 +2,9 @@
 
 All notable changes to WP Pro Member.
 
+## 1.2.1 — 2026-12-21
+- Fix: on sites with a global button style (Elementor Site Settings → Buttons or the theme), a colored box covered the Google button while the consent checkbox was unticked. The cover is now a plain transparent layer that site styles can't paint.
+
 ## 1.2.0 — 2026-12-21
 - **Sign in with Google**: a Google button in WP Pro Member forms subscribes the guest with their verified Google email and name — same thank-you panel, member code, email and session as the form.
 - Security: the Google ID token is checked on the server (RS256 signature against Google's certs, issuer, audience, expiry, `email_verified`) with a signed one-time nonce, so a token can't be replayed. Page caching keeps working.
