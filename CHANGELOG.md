@@ -2,6 +2,9 @@
 
 All notable changes to WP Pro Member.
 
+## 1.2.3 — 2026-12-21
+- Sign in with Google works with one click: it no longer waits for the form's acceptance checkbox ("I agree…"). The consent text under the Google button is the guest's agreement; the checkbox stays for guests who fill in the form.
+
 ## 1.2.2 — 2026-12-21
 - Fix: in Elementor popups the Google button stayed locked after the consent checkbox was ticked (the popup rebuilt its content and dropped the checkbox listener). The lock now reads the checkbox live.
 - The locked Google button is only faded, no grey filter, so its edge is no longer cut off.

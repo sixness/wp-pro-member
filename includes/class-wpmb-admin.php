@@ -283,10 +283,10 @@ class WPMB_Admin {
 		</tr>
 		<?php
 		self::text_row( 'google_divider', __( 'Divider text', 'wp-pro-member' ), $s, __( 'Shown between the Google button and the form. Leave empty to hide the divider.', 'wp-pro-member' ) );
-		self::textarea_row( 'google_consent', __( 'Consent text', 'wp-pro-member' ), $s, __( 'Small text under the Google button, because the guest skips your form checkboxes. Placeholders: {site_name}. Leave empty to hide.', 'wp-pro-member' ) );
+		self::textarea_row( 'google_consent', __( 'Consent text', 'wp-pro-member' ), $s, __( 'Small text under the Google button. Guests who use Google skip the form and its checkboxes, so this text is their agreement. Placeholders: {site_name}. Leave empty to hide.', 'wp-pro-member' ) );
 		self::text_row( 'google_error', __( 'Error message', 'wp-pro-member' ), $s );
 		?>
-		<tr><td colspan="2"><p class="description"><?php echo wp_kses_post( __( 'If the form has a required acceptance checkbox (e.g. privacy policy), the Google button only works after it is ticked. If your site sends a <code>Cross-Origin-Opener-Policy</code> header, it must be <code>same-origin-allow-popups</code>; a Content-Security-Policy must allow <code>https://accounts.google.com/gsi/</code>.', 'wp-pro-member' ) ); ?></p></td></tr>
+		<tr><td colspan="2"><p class="description"><?php echo wp_kses_post( __( 'The Google button does not need the form’s checkboxes: the consent text under it is the guest’s agreement. If your site sends a <code>Cross-Origin-Opener-Policy</code> header, it must be <code>same-origin-allow-popups</code>; a Content-Security-Policy must allow <code>https://accounts.google.com/gsi/</code>.', 'wp-pro-member' ) ); ?></p></td></tr>
 		<?php
 	}
 
