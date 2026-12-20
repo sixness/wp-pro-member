@@ -81,6 +81,8 @@
 .wppm-google--bottom { margin-top: 16px; }
 .wppm-google__btnwrap { position: relative; display: inline-block; max-width: 100%; min-height: 44px; }
 .wppm-google__btn { min-height: 44px; color-scheme: light; }
+/* Google's iframe is 20px wider than the button with -10px margins; a theme's iframe { max-width: 100% } would cut its right edge. */
+.wppm-google .wppm-google__btn iframe { max-width: none !important; }
 .wppm-google__error { font-size: 14px; line-height: 1.4; color: #ffb4a9; }
 .wppm-google__consent { font-size: 12px; line-height: 1.5; opacity: .75; max-width: 420px; }
 .wppm-google__consent p { margin: 0; }
