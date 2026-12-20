@@ -81,14 +81,6 @@
 .wppm-google--bottom { margin-top: 16px; }
 .wppm-google__btnwrap { position: relative; display: inline-block; max-width: 100%; min-height: 44px; }
 .wppm-google__btn { min-height: 44px; color-scheme: light; }
-.wppm-google .wppm-google__lock {
-	display: none; position: absolute !important; inset: 0 !important; z-index: 2;
-	width: 100% !important; height: 100% !important; min-height: 0 !important;
-	margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
-	background: transparent !important; box-shadow: none !important; cursor: not-allowed;
-}
-.wppm-google.wppm-google--locked .wppm-google__lock { display: block; }
-.wppm-google--locked .wppm-google__btn { opacity: .55; }
 .wppm-google__error { font-size: 14px; line-height: 1.4; color: #ffb4a9; }
 .wppm-google__consent { font-size: 12px; line-height: 1.5; opacity: .75; max-width: 420px; }
 .wppm-google__consent p { margin: 0; }
