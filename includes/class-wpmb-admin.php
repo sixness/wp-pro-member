@@ -56,6 +56,7 @@ class WPMB_Admin {
 			'offer'       => __( 'Member Offer', 'wp-pro-member' ),
 			'panel'       => __( 'Thank-you & Button', 'wp-pro-member' ),
 			'email'       => __( 'Email', 'wp-pro-member' ),
+			'google'      => __( 'Sign in with Google', 'wp-pro-member' ),
 			'subscribers' => __( 'Subscribers', 'wp-pro-member' ),
 			'tools'       => __( 'Import / Export', 'wp-pro-member' ),
 		);
@@ -148,6 +149,8 @@ class WPMB_Admin {
 					<?php if ( has_filter( 'wpml_translate_single_string' ) ) : ?>
 						<tr><td colspan="2"><p class="description"><?php echo wp_kses_post( __( 'Translate these texts in <strong>WPML → String Translation</strong>, domain “WP Pro Member”.', 'wp-pro-member' ) ); ?></p></td></tr>
 					<?php endif; ?>
+				<?php elseif ( 'google' === $tab ) : ?>
+					<?php self::google_rows( $s ); ?>
 				<?php elseif ( 'email' === $tab ) : ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Send member email', 'wp-pro-member' ); ?></th>
@@ -221,11 +224,69 @@ class WPMB_Admin {
 						<li><?php esc_html_e( 'Edit the popup with your Elementor Form → Actions After Submit → add “WP Pro Member”.', 'wp-pro-member' ); ?></li>
 						<li><?php esc_html_e( 'Any button that opens that popup is detected automatically. For other elements add the CSS class wppm-trigger.', 'wp-pro-member' ); ?></li>
 						<li><?php esc_html_e( 'Style the panel in the form’s Style tab → “WP Pro Member Panel”.', 'wp-pro-member' ); ?></li>
+						<li><?php esc_html_e( 'Optional: let guests join with one click in the “Sign in with Google” tab.', 'wp-pro-member' ); ?></li>
 					</ol>
 				</div>
 			<?php endif; ?>
 			<?php endif; ?>
 		</div>
+		<?php
+	}
+
+	/** Rows of the "Sign in with Google" tab. */
+	private static function google_rows( $s ) {
+		$n      = WPMB_Settings::OPTION;
+		$origin = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_SCHEME ) . '://' . wp_parse_url( home_url(), PHP_URL_HOST ) . ( wp_parse_url( home_url(), PHP_URL_PORT ) ? ':' . wp_parse_url( home_url(), PHP_URL_PORT ) : '' ) );
+		$id_ok  = WPMB_Google::valid_client_id( $s['google_client_id'] );
+		$select = function ( $key, $options ) use ( $s, $n ) {
+			echo '<select name="' . esc_attr( $n . '[' . $key . ']' ) . '">';
+			foreach ( $options as $value => $label ) {
+				echo '<option value="' . esc_attr( $value ) . '" ' . selected( $s[ $key ], $value, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select>';
+		};
+		?>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Sign in with Google', 'wp-pro-member' ); ?></th>
+			<td>
+				<label><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[google_enabled]" value="1" <?php checked( 1, (int) $s['google_enabled'] ); ?>> <?php esc_html_e( 'Show a “Sign up with Google” button in WP Pro Member forms', 'wp-pro-member' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Guests who use it are subscribed exactly like the form: same thank-you panel, member code, email and member session. Their Google name is used for {guest_name}.', 'wp-pro-member' ); ?></p>
+				<?php if ( ! empty( $s['google_enabled'] ) && ! $id_ok ) : ?>
+					<p class="wppm-warn"><?php esc_html_e( 'The button stays hidden until a valid Client ID is saved below.', 'wp-pro-member' ); ?></p>
+				<?php endif; ?>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="wppm-gcid"><?php esc_html_e( 'Google Client ID', 'wp-pro-member' ); ?></label></th>
+			<td><input id="wppm-gcid" type="text" class="large-text code" name="<?php echo esc_attr( $n ); ?>[google_client_id]" value="<?php echo esc_attr( $s['google_client_id'] ); ?>" placeholder="1234567890-abc123.apps.googleusercontent.com">
+			<?php if ( '' !== $s['google_client_id'] && ! $id_ok ) : ?>
+				<p class="wppm-warn"><?php esc_html_e( 'This does not look like a Web Client ID (it should end with .apps.googleusercontent.com).', 'wp-pro-member' ); ?></p>
+			<?php endif; ?>
+			<details class="wppm-howto"><summary><?php esc_html_e( 'How to get a Client ID (5 minutes)', 'wp-pro-member' ); ?></summary>
+				<ol>
+					<li><?php echo wp_kses_post( __( 'Open <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Google Cloud Console → Google Auth Platform → Clients</a> (create a project if asked).', 'wp-pro-member' ) ); ?></li>
+					<li><?php esc_html_e( 'If asked, fill in Branding (app name = hotel name, support email, logo) and choose Audience “External”, then publish the app.', 'wp-pro-member' ); ?></li>
+					<li><?php esc_html_e( 'Create client → Application type “Web application”.', 'wp-pro-member' ); ?></li>
+					<li><?php esc_html_e( 'Authorized JavaScript origins: add', 'wp-pro-member' ); ?> <code><?php echo esc_html( $origin ); ?></code> <?php esc_html_e( '(add the www / non-www version too if the site opens on both). No redirect URI is needed.', 'wp-pro-member' ); ?></li>
+					<li><?php esc_html_e( 'Copy the Client ID here and save. There is no secret to keep: the ID is public by design.', 'wp-pro-member' ); ?></li>
+				</ol>
+			</details></td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Button look', 'wp-pro-member' ); ?></th>
+			<td class="wppm-inline">
+				<label><?php esc_html_e( 'Theme', 'wp-pro-member' ); ?> <?php $select( 'google_theme', array( 'outline' => __( 'White (outline)', 'wp-pro-member' ), 'filled_blue' => __( 'Blue', 'wp-pro-member' ), 'filled_black' => __( 'Black', 'wp-pro-member' ) ) ); ?></label>
+				<label><?php esc_html_e( 'Shape', 'wp-pro-member' ); ?> <?php $select( 'google_shape', array( 'pill' => __( 'Pill', 'wp-pro-member' ), 'rectangular' => __( 'Rectangle', 'wp-pro-member' ) ) ); ?></label>
+				<label><?php esc_html_e( 'Text', 'wp-pro-member' ); ?> <?php $select( 'google_text', array( 'signup_with' => __( 'Sign up with Google', 'wp-pro-member' ), 'continue_with' => __( 'Continue with Google', 'wp-pro-member' ), 'signin_with' => __( 'Sign in with Google', 'wp-pro-member' ) ) ); ?></label>
+				<p class="description"><?php esc_html_e( 'Google draws the button in the page language, so its text translates itself. Position and spacing are set per form in Elementor (form → Actions After Submit → WP Pro Member).', 'wp-pro-member' ); ?></p>
+			</td>
+		</tr>
+		<?php
+		self::text_row( 'google_divider', __( 'Divider text', 'wp-pro-member' ), $s, __( 'Shown between the Google button and the form. Leave empty to hide the divider.', 'wp-pro-member' ) );
+		self::textarea_row( 'google_consent', __( 'Consent text', 'wp-pro-member' ), $s, __( 'Small text under the Google button, because the guest skips your form checkboxes. Placeholders: {site_name}. Leave empty to hide.', 'wp-pro-member' ) );
+		self::text_row( 'google_error', __( 'Error message', 'wp-pro-member' ), $s );
+		?>
+		<tr><td colspan="2"><p class="description"><?php echo wp_kses_post( __( 'If the form has a required acceptance checkbox (e.g. privacy policy), the Google button only works after it is ticked. If your site sends a <code>Cross-Origin-Opener-Policy</code> header, it must be <code>same-origin-allow-popups</code>; a Content-Security-Policy must allow <code>https://accounts.google.com/gsi/</code>.', 'wp-pro-member' ) ); ?></p></td></tr>
 		<?php
 	}
 
@@ -338,6 +399,7 @@ class WPMB_Admin {
 		if ( array_key_exists( 'email_enabled', $settings ) ) {
 			$settings['_tab'] = 'email'; // lets sanitize() read the checkbox value.
 		}
+		$settings['_import'] = 1;
 		// sanitize() merges with the current settings and registers WPML strings; save it once.
 		remove_all_filters( 'sanitize_option_' . WPMB_Settings::OPTION );
 		update_option( WPMB_Settings::OPTION, WPMB_Settings::sanitize( wp_slash( $settings ) ) );
@@ -371,6 +433,7 @@ class WPMB_Admin {
 			<thead><tr>
 				<th><?php esc_html_e( 'Email', 'wp-pro-member' ); ?></th>
 				<th><?php esc_html_e( 'Name', 'wp-pro-member' ); ?></th>
+				<th><?php esc_html_e( 'Via', 'wp-pro-member' ); ?></th>
 				<th><?php esc_html_e( 'Language', 'wp-pro-member' ); ?></th>
 				<th><?php esc_html_e( 'Code sent', 'wp-pro-member' ); ?></th>
 				<th><?php esc_html_e( 'Form', 'wp-pro-member' ); ?></th>
@@ -381,12 +444,13 @@ class WPMB_Admin {
 			</tr></thead>
 			<tbody>
 			<?php if ( ! $rows ) : ?>
-				<tr><td colspan="9"><?php esc_html_e( 'No subscribers yet.', 'wp-pro-member' ); ?></td></tr>
+				<tr><td colspan="10"><?php esc_html_e( 'No subscribers yet.', 'wp-pro-member' ); ?></td></tr>
 			<?php endif; ?>
 			<?php foreach ( $rows as $r ) : ?>
 				<tr>
 					<td><strong><?php echo esc_html( $r->email ); ?></strong></td>
 					<td><?php echo esc_html( isset( $r->name ) ? $r->name : '' ); ?></td>
+					<td><?php echo ( isset( $r->via ) && 'google' === $r->via ) ? '<span class="wppm-via wppm-via--google">Google</span>' : '<span class="wppm-via">' . esc_html__( 'Form', 'wp-pro-member' ) . '</span>'; ?></td>
 					<td><?php echo esc_html( strtoupper( $r->lang ) ); ?></td>
 					<td><?php echo $r->code_sent ? '<code>' . esc_html( $r->code_sent ) . '</code>' : '—'; ?></td>
 					<td><?php echo esc_html( $r->form_name ); ?></td>
@@ -427,9 +491,9 @@ class WPMB_Admin {
 		header( 'Content-Disposition: attachment; filename=wp-pro-member-subscribers-' . gmdate( 'Y-m-d' ) . '.csv' );
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM for Excel.
-		fputcsv( $out, array( 'email', 'name', 'language', 'code_sent', 'form', 'page', 'subscribed_at', 'last_submit_at', 'times' ) );
+		fputcsv( $out, array( 'email', 'name', 'via', 'language', 'code_sent', 'form', 'page', 'subscribed_at', 'last_submit_at', 'times' ) );
 		foreach ( $rows as $r ) {
-			fputcsv( $out, array( $r['email'], isset( $r['name'] ) ? $r['name'] : '', $r['lang'], $r['code_sent'], $r['form_name'], $r['source_url'], $r['created_at'], $r['updated_at'], $r['submit_count'] ) );
+			fputcsv( $out, array( $r['email'], isset( $r['name'] ) ? $r['name'] : '', isset( $r['via'] ) ? $r['via'] : 'form', $r['lang'], $r['code_sent'], $r['form_name'], $r['source_url'], $r['created_at'], $r['updated_at'], $r['submit_count'] ) );
 		}
 		fclose( $out );
 		exit;

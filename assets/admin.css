@@ -15,3 +15,11 @@
 .wppm-count { margin-left: auto; color: #555; }
 .wppm-table td, .wppm-table th { vertical-align: middle; }
 .wppm-del { color: #b32d2e; }
+
+.wppm-warn { color: #b32d2e; font-weight: 600; margin: 6px 0 0; }
+.wppm-howto { margin-top: 8px; }
+.wppm-howto summary { cursor: pointer; color: #2271b1; }
+.wppm-howto ol { margin: 8px 0 0 18px; }
+.wppm-inline label { display: inline-block; margin: 0 16px 6px 0; }
+.wppm-via { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #f0f0f1; font-size: 12px; }
+.wppm-via--google { background: #e8f0fe; color: #1a5ac8; }

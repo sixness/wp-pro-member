@@ -71,3 +71,44 @@
 .wppm-welcome-wrap { display: flex; }
 .wppm-welcome-icon-after .wppm-welcome { flex-direction: row-reverse; }
 .elementor-widget-wppm-welcome:has(.wppm-welcome:not(.is-visible)) { display: none; }
+
+/* ---------- Sign in with Google ---------- */
+.wppm-google {
+	display: flex; flex-direction: column; align-items: center; text-align: center;
+	gap: 10px; width: 100%; flex-basis: 100%;
+}
+.wppm-google--top { margin-bottom: 16px; }
+.wppm-google--bottom { margin-top: 16px; }
+.wppm-google__btnwrap { position: relative; display: inline-block; max-width: 100%; min-height: 44px; }
+.wppm-google__btn { min-height: 44px; color-scheme: light; }
+.wppm-google__lock {
+	display: none; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%;
+	margin: 0; padding: 0; border: 0; background: transparent; cursor: not-allowed;
+}
+.wppm-google--locked .wppm-google__lock { display: block; }
+.wppm-google--locked .wppm-google__btn { opacity: .55; filter: grayscale(.4); }
+.wppm-google__error { font-size: 14px; line-height: 1.4; color: #ffb4a9; }
+.wppm-google__consent { font-size: 12px; line-height: 1.5; opacity: .75; max-width: 420px; }
+.wppm-google__consent p { margin: 0; }
+.wppm-google__consent a { color: inherit; text-decoration: underline; }
+.wppm-google__divider {
+	display: flex; align-items: center; gap: 12px; width: 100%;
+	font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .8;
+}
+.wppm-google__divider::before,
+.wppm-google__divider::after { content: ""; flex: 1 1 auto; height: 1px; background: currentColor; opacity: .35; }
+
+/* Elementor editor look-alike (the real button is drawn by Google on the live site) */
+.wppm-google__btn--preview {
+	display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+	min-width: 240px; height: 40px; padding: 0 18px; border: 1px solid #dadce0;
+	background: #fff; color: #3c4043; font: 500 14px/1 Roboto, Arial, sans-serif; border-radius: 4px;
+}
+.wppm-google__btn--preview::before {
+	content: "G"; font-weight: 700; color: #4285f4;
+}
+.wppm-google__btn--pill { border-radius: 20px; }
+.wppm-google__btn--filled_blue { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.wppm-google__btn--filled_black { background: #202124; border-color: #202124; color: #fff; }
+.wppm-google__btn--filled_blue::before,
+.wppm-google__btn--filled_black::before { color: #fff; }

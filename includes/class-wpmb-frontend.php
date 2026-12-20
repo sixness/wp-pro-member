@@ -58,6 +58,8 @@ class WPMB_Frontend {
 				'promoSelector' => (string) $s['promo_selector'],
 				'promoParam'   => (string) $s['promo_param'],
 				'welcomeFallback' => WPMB_Settings::get( 'welcome_fallback' ),
+				'google'       => WPMB_Google::enabled() ? WPMB_Google::script_data() : null,
+				'editMode'     => self::is_editor_preview(),
 			) + $data
 		);
 	}
@@ -134,14 +136,16 @@ class WPMB_Frontend {
 		if ( ! in_array( WPMB_ACTION, $actions, true ) ) {
 			return;
 		}
-		$hide = isset( $settings['wppm_hide_selector'] ) ? $settings['wppm_hide_selector'] : '';
-		$widget->add_render_attribute(
-			'_wrapper',
-			array(
-				'data-wppm'      => '1',
-				'data-wppm-hide' => $hide,
-			)
+		$hide  = isset( $settings['wppm_hide_selector'] ) ? $settings['wppm_hide_selector'] : '';
+		$attrs = array(
+			'data-wppm'      => '1',
+			'data-wppm-hide' => $hide,
 		);
+		if ( WPMB_Google::enabled() && ( ! isset( $settings['wppm_google'] ) || 'yes' === $settings['wppm_google'] ) ) {
+			$attrs['data-wppm-google'] = ( isset( $settings['wppm_google_position'] ) && 'bottom' === $settings['wppm_google_position'] ) ? 'bottom' : 'top';
+			$attrs['data-wppm-form']   = isset( $settings['form_name'] ) ? (string) $settings['form_name'] : '';
+		}
+		$widget->add_render_attribute( '_wrapper', $attrs );
 	}
 
 	/**

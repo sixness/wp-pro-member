@@ -27,6 +27,9 @@ class WPMB_Settings {
 		'email_heading',
 		'email_body',
 		'email_footer',
+		'google_divider',
+		'google_consent',
+		'google_error',
 	);
 
 	private static $cache = null;
@@ -76,6 +79,16 @@ class WPMB_Settings {
 			'email_bg'        => '#F4F1EA',
 			'email_from_name' => '',
 			'email_from'      => '',
+
+			// Sign in with Google.
+			'google_enabled'   => 0,
+			'google_client_id' => '',
+			'google_theme'     => 'outline',      // outline | filled_blue | filled_black.
+			'google_shape'     => 'pill',         // rectangular | pill.
+			'google_text'      => 'signup_with',  // signup_with | continue_with | signin_with.
+			'google_divider'   => 'or',
+			'google_consent'   => 'By continuing with Google you agree to receive news and special offers from {site_name}.',
+			'google_error'     => 'Google sign-in didn’t work. Please try again or use the form.',
 		);
 	}
 
@@ -212,13 +225,13 @@ class WPMB_Settings {
 		$input   = is_array( $input ) ? wp_unslash( $input ) : array();
 		$out     = $current;
 
-		$text_keys = array( 'discount_code', 'heading', 'code_label', 'book_text', 'book_subtext', 'copied_text', 'member_button', 'welcome_text', 'welcome_fallback', 'email_subject', 'email_heading', 'email_name_fallback', 'email_from_name', 'promo_selector' );
+		$text_keys = array( 'discount_code', 'heading', 'code_label', 'book_text', 'book_subtext', 'copied_text', 'member_button', 'welcome_text', 'welcome_fallback', 'email_subject', 'email_heading', 'email_name_fallback', 'email_from_name', 'promo_selector', 'google_divider', 'google_error' );
 		foreach ( $text_keys as $k ) {
 			if ( array_key_exists( $k, $input ) ) {
 				$out[ $k ] = sanitize_text_field( $input[ $k ] );
 			}
 		}
-		foreach ( array( 'message', 'code_note', 'email_body', 'email_footer' ) as $k ) {
+		foreach ( array( 'message', 'code_note', 'email_body', 'email_footer', 'google_consent' ) as $k ) {
 			if ( array_key_exists( $k, $input ) ) {
 				$out[ $k ] = wp_kses_post( $input[ $k ] );
 			}
@@ -242,6 +255,22 @@ class WPMB_Settings {
 		}
 		if ( isset( $input['_tab'] ) && 'email' === $input['_tab'] ) {
 			$out['email_enabled'] = empty( $input['email_enabled'] ) ? 0 : 1;
+		}
+		if ( ( isset( $input['_tab'] ) && 'google' === $input['_tab'] ) || ( ! empty( $input['_import'] ) && array_key_exists( 'google_enabled', $input ) ) ) {
+			$out['google_enabled'] = empty( $input['google_enabled'] ) ? 0 : 1;
+		}
+		if ( array_key_exists( 'google_client_id', $input ) ) {
+			$out['google_client_id'] = preg_replace( '/[^A-Za-z0-9._\-]/', '', trim( (string) $input['google_client_id'] ) );
+		}
+		$choices = array(
+			'google_theme' => array( 'outline', 'filled_blue', 'filled_black' ),
+			'google_shape' => array( 'pill', 'rectangular' ),
+			'google_text'  => array( 'signup_with', 'continue_with', 'signin_with' ),
+		);
+		foreach ( $choices as $k => $allowed ) {
+			if ( array_key_exists( $k, $input ) ) {
+				$out[ $k ] = in_array( $input[ $k ], $allowed, true ) ? $input[ $k ] : $allowed[0];
+			}
 		}
 		if ( array_key_exists( 'email_logo', $input ) ) {
 			$out['email_logo'] = esc_url_raw( $input['email_logo'] );

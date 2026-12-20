@@ -3,7 +3,7 @@ Contributors: wpprodesign
 Tags: elementor, form, subscribe, member, discount code
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 
 Elementor Pro Form add-on: thank-you panel with member discount code, welcome email and a "View Member Code" button.
@@ -16,6 +16,8 @@ Elementor Pro Form add-on: thank-you panel with member discount code, welcome em
    * Code + booking link set: thank-you message, the discount code (click to copy) and a "BOOK NOW with promo code" button. The code and booking link are emailed to the subscriber.
 3. With a code set, every button that opens that popup changes to "View Member Code". The member session is kept for one browser session, until the tab is closed, or 1–168 hours.
 
+Guests can also join with one click using **Sign in with Google**: the same panel, code, email and member session, with their Google name for {guest_name}.
+
 All texts are editable and translatable with WPML String Translation or Polylang.
 
 == Setup ==
@@ -24,14 +26,22 @@ All texts are editable and translatable with WPML String Translation or Polylang
 2. Edit the popup → Form → Actions After Submit → add "WP Pro Member".
 3. WP Pro Member → Member Offer: discount code, booking link (use {code} for the promo parameter), session length.
 4. Optional: style the panel in Form → Style → "WP Pro Member Panel".
+5. Optional: WP Pro Member → Sign in with Google: switch on and paste a Google Web Client ID (the tab explains how to get one). Each form can hide the button or move it below the Subscribe button.
 
 Buttons that open the popup are detected automatically. Add the CSS class `wppm-trigger` to any other element that should switch to the member label.
 
 == Developers ==
 
-Action `wppm_subscribed( $email, $lang, $has_code, $record )` runs after each subscription.
+Action `wppm_subscribed( $email, $lang, $has_code, $record, $via )` runs after each subscription (`$record` is null and `$via` is `google` for Sign in with Google).
+Action `wppm_google_signin( $email, $claims )` runs after a Google sign-up.
+Filter `wppm_google_verify_claims( true, $claims )`: return a WP_Error to refuse an account (e.g. allow only one Google Workspace domain via `$claims['hd']`).
 
 == Changelog ==
+
+= 1.2.0 =
+* Sign in with Google: one-click subscribe with a Google account (ID token verified on the server, one-time nonce, works with page caching).
+* Per-form switch and position for the Google button, plus style controls for the divider and consent text.
+* Subscribers list and CSV show whether a guest joined by form or Google.
 
 = 1.1.0 =
 * Updates from GitHub (Update now on the Plugins page).

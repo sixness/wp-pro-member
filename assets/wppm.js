@@ -229,6 +229,7 @@
 	}
 
 	function endMembership() {
+		try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
 		store.clear();
 		setButtons(false);
 		hideWelcome();
@@ -250,7 +251,12 @@
 		if (!$w.length) return;
 		var d = resp && ((resp.data && resp.data.wppm) || resp.wppm);
 		if (!d || !d.panel) return;
+		handleResult($w, d);
+		try { e.target.reset(); } catch (err) {}
+	});
 
+	/** Same result for the form and for Sign in with Google. */
+	function handleResult($w, d) {
 		if (d.hasCode && d.token) {
 			store.set(d.token, d.mode, d.hours);
 			panelCache = d.panel;
@@ -259,8 +265,174 @@
 			applyMember(d.panel);
 		}
 		showPanel($w, d.panel);
-		try { e.target.reset(); } catch (err) {}
-	});
+	}
+
+	/* ---------- Sign in with Google (Google Identity Services) ---------- */
+
+	var G = C.google || null;
+	var GIS_SRC = 'https://accounts.google.com/gsi/client';
+	var gis = { loading: null, nonce: null, nonceAt: 0, ready: null, active: null, busy: false };
+
+	function googleWidgets() {
+		return $('[data-wppm][data-wppm-google]');
+	}
+
+	/** Load the GIS script once, only on pages that have a WP Pro Member form with the Google button. */
+	function loadGis() {
+		if (window.google && google.accounts && google.accounts.id) return $.Deferred().resolve().promise();
+		if (gis.loading) return gis.loading;
+		var d = $.Deferred();
+		var s = document.querySelector('script[src^="' + GIS_SRC + '"]');
+		if (!s) {
+			s = document.createElement('script');
+			s.src = GIS_SRC + (C.lang ? '?hl=' + encodeURIComponent(C.lang) : '');
+			s.async = true;
+			s.defer = true;
+			document.head.appendChild(s);
+		}
+		s.addEventListener('load', function () { d.resolve(); });
+		s.addEventListener('error', function () { gis.loading = null; d.reject(); });
+		if (window.google && google.accounts && google.accounts.id) d.resolve();
+		gis.loading = d.promise();
+		return gis.loading;
+	}
+
+	/** One-time nonce from WordPress, then (re)initialize GIS with it. */
+	function prepareGis(force) {
+		var fresh = gis.nonce && Date.now() - gis.nonceAt < 2 * 3600 * 1000;
+		if (!force && fresh && gis.ready) return gis.ready;
+		gis.ready = $.when(loadGis(), $.ajax({ url: G.nonceUrl, method: 'POST', dataType: 'json' })).then(function (a, r) {
+			var res = r && r[0];
+			if (!res || !res.nonce) return $.Deferred().reject().promise();
+			gis.nonce = res.nonce;
+			gis.nonceAt = Date.now();
+			google.accounts.id.initialize({
+				client_id: G.clientId,
+				callback: onCredential,
+				nonce: gis.nonce,
+				context: 'signup',
+				ux_mode: 'popup',
+				auto_select: false,
+				cancel_on_tap_outside: true,
+				itp_support: true
+			});
+			// Buttons drawn with an old nonce must be drawn again.
+			$('.wppm-google__btn').removeAttr('data-nonce');
+		});
+		gis.ready.fail(function () { gis.ready = null; });
+		return gis.ready;
+	}
+
+	function googleBox($w) {
+		var $form = $w.find('form').first();
+		if (!$form.length) return $();
+		var $box = $form.children('.wppm-google');
+		if ($box.length) return $box;
+		var pos = $w.attr('data-wppm-google') === 'bottom' ? 'bottom' : 'top';
+		$box = $(el('div', 'wppm-google wppm-google--' + pos));
+		var $btn = $(el('div', 'wppm-google__btn'));
+		var $lock = $(el('button', 'wppm-google__lock'));
+		$lock.attr({ type: 'button', 'aria-hidden': 'true', tabindex: '-1' });
+		var $wrap = $(el('div', 'wppm-google__btnwrap')).append($btn, $lock);
+		var $err = $(el('div', 'wppm-google__error'));
+		$err.attr('role', 'alert').hide();
+		var $consent = G.consent ? $(el('div', 'wppm-google__consent')).html(G.consent) : $(); // sanitized server-side (wp_kses_post)
+		var $div = G.divider ? $(el('div', 'wppm-google__divider')).append(el('span', '', G.divider)) : $();
+		if (pos === 'top') $box.append($wrap, $err, $consent, $div); else $box.append($div, $wrap, $err, $consent);
+		if (pos === 'top') $form.prepend($box); else $form.append($box);
+
+		// A required acceptance checkbox (privacy policy…) must be ticked before Google can be used.
+		var $acc = $form.find('.elementor-field-type-acceptance input[type="checkbox"][required]');
+		if ($acc.length) {
+			var sync = function () { $box.toggleClass('wppm-google--locked', $acc.filter(':not(:checked)').length > 0); };
+			$acc.on('change', sync);
+			sync();
+			$lock.on('click', function () {
+				var first = $acc.filter(':not(:checked)').get(0);
+				if (first && first.reportValidity) first.reportValidity();
+				else if (first) first.focus();
+			});
+		}
+		return $box;
+	}
+
+	function renderGoogle($w) {
+		if (!G || $w.hasClass('wppm-done') || $w.hasClass('wppm-loading')) return;
+		var $box = googleBox($w);
+		if (!$box.length) return;
+		var btn = $box.find('.wppm-google__btn').get(0);
+		var width = Math.round($box.width() || $w.width() || 0);
+		if (!width) return; // hidden (closed popup): drawn when the popup opens.
+		prepareGis(false).then(function () {
+			if (btn.getAttribute('data-nonce') === gis.nonce && btn.childNodes.length) return;
+			btn.innerHTML = '';
+			google.accounts.id.renderButton(btn, {
+				type: 'standard',
+				theme: G.theme || 'outline',
+				size: 'large',
+				shape: G.shape || 'pill',
+				text: G.text || 'signup_with',
+				logo_alignment: 'center',
+				width: Math.max(200, Math.min(400, width)),
+				locale: C.lang || '',
+				click_listener: function () { gis.active = $w; }
+			});
+			btn.setAttribute('data-nonce', gis.nonce);
+		});
+	}
+
+	function renderAllGoogle() {
+		if (!G || C.editMode) return;
+		googleWidgets().each(function () { renderGoogle($(this)); });
+	}
+
+	function googleError($w) {
+		$w.removeClass('wppm-loading');
+		var $err = $w.find('.wppm-google__error');
+		$err.text(G.error || 'Error').show();
+		prepareGis(true).then(function () { renderGoogle($w); });
+	}
+
+	function onCredential(resp) {
+		var $w = gis.active && gis.active.length ? gis.active : googleWidgets().filter(':visible').first();
+		if (!$w.length || gis.busy || !resp || !resp.credential) return;
+		gis.busy = true;
+		$w.find('.wppm-google__error').hide();
+		$w.addClass('wppm-loading');
+		$.ajax({
+			url: G.rest,
+			method: 'POST',
+			dataType: 'json',
+			contentType: 'application/json',
+			data: JSON.stringify({
+				credential: resp.credential,
+				lang: C.lang,
+				form: $w.attr('data-wppm-form') || '',
+				source: location.href
+			})
+		}).then(function (r) {
+			var d = r && r.wppm;
+			if (!d || !d.panel) { googleError($w); return; }
+			$w.removeClass('wppm-loading');
+			handleResult($w, d);
+			// The nonce is used up: get a new one for any other form on the page.
+			gis.nonce = null;
+			gis.ready = null;
+		}, function () {
+			googleError($w);
+		}).always(function () { gis.busy = false; });
+	}
+
+	/** Elementor editor: static look-alike so the divider and consent text can be styled. */
+	function googlePlaceholder($scope) {
+		if (!G) return;
+		$scope.find('form .wppm-google').remove();
+		if (!$scope.hasClass('wppm-google-yes')) return;
+		$scope.attr('data-wppm-google', $scope.hasClass('wppm-gpos-bottom') ? 'bottom' : 'top');
+		var $box = googleBox($scope);
+		var label = { signup_with: 'Sign up with Google', continue_with: 'Continue with Google', signin_with: 'Sign in with Google' }[G.text] || 'Sign up with Google';
+		$box.find('.wppm-google__btn').addClass('wppm-google__btn--preview wppm-google__btn--' + (G.theme || 'outline') + ' wppm-google__btn--' + (G.shape || 'pill')).text(label);
+	}
 
 	$(document).on('elementor/popup/show', function (event, id) {
 		addLangInputs();
@@ -268,13 +440,19 @@
 		var $w = $('[data-elementor-id="' + id + '"] [data-wppm]');
 		if (!$w.length) return;
 		var token = store.get();
-		if (!token) { $w.each(function () { resetWidget($(this)); }); return; }
+		if (!token) {
+			$w.each(function () { resetWidget($(this)); });
+			// Wait for the popup's open animation so the button gets the real width.
+			setTimeout(function () { $w.each(function () { renderGoogle($(this)); }); }, 60);
+			return;
+		}
 		$w.addClass('wppm-loading');
 		fetchPanel(token).then(function (panel) {
 			$w.each(function () { showPanel($(this), panel); });
 		}, function (err) {
 			if (err === 'invalid') endMembership();
 			$w.removeClass('wppm-loading');
+			$w.each(function () { renderGoogle($(this)); });
 		});
 	});
 
@@ -287,8 +465,8 @@
 	function boot() {
 		addLangInputs();
 		var token = store.get();
-		if (!token) return;
-		if (!C.hasOffer) { endMembership(); return; }
+		if (!token) { renderAllGoogle(); return; }
+		if (!C.hasOffer) { endMembership(); renderAllGoogle(); return; }
 		setButtons(true);
 		if (!panelCache) {
 			try { panelCache = JSON.parse(ss('get', DATA_KEY) || 'null'); } catch (e) { panelCache = null; }
@@ -371,6 +549,7 @@
 		$scope.attr('data-wppm', '1');
 		if (!$scope.attr('data-wppm-hide')) $scope.attr('data-wppm-hide', C.hideDefault || '');
 		resetWidget($scope);
+		googlePlaceholder($scope);
 		if (!mode) return;
 		var p = $.extend({}, C.preview);
 		if (mode === 'thanks') p.hasCode = false;
