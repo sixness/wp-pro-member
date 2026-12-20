@@ -3,7 +3,7 @@ Contributors: wpprodesign
 Tags: elementor, form, subscribe, member, discount code
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 
 Elementor Pro Form add-on: thank-you panel with member discount code, welcome email and a "View Member Code" button.
@@ -37,6 +37,9 @@ Action `wppm_google_signin( $email, $claims )` runs after a Google sign-up.
 Filter `wppm_google_verify_claims( true, $claims )`: return a WP_Error to refuse an account (e.g. allow only one Google Workspace domain via `$claims['hd']`).
 
 == Changelog ==
+
+= 1.2.1 =
+* Fix: the site's global button style (Elementor Site Settings → Buttons) no longer covers the Google button.
 
 = 1.2.0 =
 * Sign in with Google: one-click subscribe with a Google account (ID token verified on the server, one-time nonce, works with page caching).
