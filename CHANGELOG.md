@@ -2,6 +2,10 @@
 
 All notable changes to WP Pro Member.
 
+## 1.2.2 — 2026-12-21
+- Fix: in Elementor popups the Google button stayed locked after the consent checkbox was ticked (the popup rebuilt its content and dropped the checkbox listener). The lock now reads the checkbox live.
+- The locked Google button is only faded, no grey filter, so its edge is no longer cut off.
+
 ## 1.2.1 — 2026-12-21
 - Fix: on sites with a global button style (Elementor Site Settings → Buttons or the theme), a colored box covered the Google button while the consent checkbox was unticked. The cover is now a plain transparent layer that site styles can't paint.
 
