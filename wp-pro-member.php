@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/sixness/wp-pro-member
  * Update URI:        https://github.com/sixness/wp-pro-member
  * Description:       Elementor Pro Form add-on. Guests subscribe with the form or with Sign in with Google. After a visitor subscribes, the form is replaced by a thank-you panel — optionally with a member discount code and a "Book now" button — the code is emailed to the subscriber, and the Subscribe button turns into "View Member Code" for as long as you choose.
- * Version:           1.2.3
+ * Version:           1.2.4
  * Last Updated:      2026-12-21
  * Author:            WP Pro Design
  * Author URI:        https://wpprodesign.com/
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPMB_VERSION', '1.2.3' );
+define( 'WPMB_VERSION', '1.2.4' );
 define( 'WPMB_UPDATED', '2026-12-21' );
 define( 'WPMB_GITHUB_REPO', 'sixness/wp-pro-member' );
 define( 'WPMB_BASENAME', plugin_basename( __FILE__ ) );

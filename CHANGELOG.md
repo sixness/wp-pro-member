@@ -2,6 +2,9 @@
 
 All notable changes to WP Pro Member.
 
+## 1.2.4 — 2026-12-21
+- Fix: on themes with `iframe { max-width: 100% }` the right edge of the Google button was cut off.
+
 ## 1.2.3 — 2026-12-21
 - Sign in with Google works with one click: it no longer waits for the form's acceptance checkbox ("I agree…"). The consent text under the Google button is the guest's agreement; the checkbox stays for guests who fill in the form.
 
