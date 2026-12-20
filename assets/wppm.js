@@ -342,25 +342,35 @@
 		if (pos === 'top') $box.append($wrap, $err, $consent, $div); else $box.append($div, $wrap, $err, $consent);
 		if (pos === 'top') $form.prepend($box); else $form.append($box);
 
-		// A required acceptance checkbox (privacy policy…) must be ticked before Google can be used.
-		var $acc = $form.find('.elementor-field-type-acceptance input[type="checkbox"][required]');
-		if ($acc.length) {
-			var sync = function () { $box.toggleClass('wppm-google--locked', $acc.filter(':not(:checked)').length > 0); };
-			$acc.on('change', sync);
-			sync();
-			$lock.on('click', function () {
-				var first = $acc.filter(':not(:checked)').get(0);
-				if (first && first.reportValidity) first.reportValidity();
-				else if (first) first.focus();
-			});
-		}
+		syncLock($box);
 		return $box;
 	}
+
+	/* A required acceptance checkbox (privacy policy…) must be ticked before Google can be used.
+	   Read live from the form each time: Elementor may rebuild popup content, so no listener is bound to the checkbox itself. */
+	var ACC = '.elementor-field-type-acceptance input[type="checkbox"][required]';
+	function unticked($box) {
+		return $box.closest('form').find(ACC).filter(':not(:checked)');
+	}
+	function syncLock($box) {
+		$box.toggleClass('wppm-google--locked', unticked($box).length > 0);
+	}
+	$(document).on('change click', '[data-wppm] ' + ACC + ', [data-wppm] .elementor-field-type-acceptance label', function () {
+		var $box = $(this).closest('form').children('.wppm-google');
+		setTimeout(function () { syncLock($box); }, 0);
+	});
+	$(document).on('click', '.wppm-google__lock', function () {
+		var $box = $(this).closest('.wppm-google');
+		var first = unticked($box).get(0);
+		if (!first) { syncLock($box); return; }
+		if (first.reportValidity) first.reportValidity(); else first.focus();
+	});
 
 	function renderGoogle($w) {
 		if (!G || $w.hasClass('wppm-done') || $w.hasClass('wppm-loading')) return;
 		var $box = googleBox($w);
 		if (!$box.length) return;
+		syncLock($box);
 		var btn = $box.find('.wppm-google__btn').get(0);
 		var width = Math.round($box.width() || $w.width() || 0);
 		if (!width) return; // hidden (closed popup): drawn when the popup opens.
